@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMPlay Wingo Tracker</title>
+<style>
+body{margin:0;background:#101522;color:white;font-family:Arial;text-align:center;padding:20px}
+h2{color:#36d6a0}
+.card{background:#202a3b;padding:18px;margin:15px 0;border-radius:14px}
+#timer{font-size:35px;color:#ffc857;font-weight:bold}
+input,button{padding:12px;margin:6px;border:0;border-radius:8px;font-size:16px}
+input{width:75px}
+button{background:#25bd89;color:white;font-weight:bold}
+.result{padding:10px;border-bottom:1px solid #455064}
+.small{color:#aeb9cc;font-size:13px}
+</style>
+</head>
+<body>
+<h2>DMPlay Wingo Tracker</h2>
+<div class="card">
+<div class="small">1 Minute Timer (local countdown)</div>
+<div id="timer">60</div>
+</div>
+<div class="card">
+<h3>Add Result Manually</h3>
+<input id="num" type="number" min="0" max="9" placeholder="0-9">
+<button onclick="addResult()">Save Result</button>
+<p id="message" class="small"></p>
+</div>
+<div class="card">
+<h3>Result History</h3>
+<div id="history">No results added</div>
+</div>
+<div class="card">
+<h3>Number Frequency</h3>
+<div id="stats">No data yet</div>
+</div>
+<p class="small">Demo tracker only. Not connected to DMPlay live API. Frequency is not a prediction.</p>
+<script>
+let seconds=60;
+setInterval(()=>{
+ seconds--;
+ if(seconds<0) seconds=59;
+ document.getElementById("timer").textContent=seconds;
+},1000);
+
+let results=[];
+function addResult(){
+ let n=Number(document.getElementById("num").value);
+ if(document.getElementById("num").value==="" || n<0 || n>9){
+  document.getElementById("message").textContent="Enter a number from 0 to 9";
+  return;
+ }
+ results.unshift(n);
+ document.getElementById("num").value="";
+ document.getElementById("message").textContent="Result saved";
+ show();
+}
+function show(){
+ document.getElementById("history").innerHTML=results.map((n,i)=>
+  '<div class="result">#'+(i+1)+' — Number: '+n+
+  ' | '+(n>=5?'Big':'Small')+'</div>').join("");
+ let counts=Array(10).fill(0);
+ results.forEach(n=>counts[n]++);
+ document.getElementById("stats").innerHTML=counts.map((c,n)=>
+  n+': '+c+' time(s)').join("<br>");
+}
+</script>
+</body>
+</html>
